@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "uscraper"
-version = "0.2.0"
+version = "0.2.1"
 description = "Official Python SDK for the uScraper web extraction API"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -17,3 +17,9 @@ dev = ["pytest>=8"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.urls]
+Homepage = "https://uscraper.com/"
+Repository = "https://github.com/uscraper/uscraper-python"
+Issues = "https://github.com/uscraper/uscraper-python/issues"
+Documentation = "https://uscraper.com/developers"
