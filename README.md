@@ -67,8 +67,9 @@ produced, or submit a narrower job.
 ## Development
 
 ```bash
-pip install -e sdks/python[dev]
-pytest sdks/python/tests
+# from the SDK repository root
+pip install -e .[dev]
+pytest tests
 ```
 
 ## Documentation
