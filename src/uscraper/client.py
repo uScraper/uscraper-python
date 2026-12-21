@@ -101,7 +101,12 @@ class Uscraper:
     ) -> ScrapeResult | Job:
         """Extract one or more URLs. With wait>0, most single pages complete
         inside this one call (ScrapeResult with inline records); otherwise
-        a Job handle is returned for polling."""
+        a Job handle is returned for polling.
+
+        Declarative presets use the flat wire shape, for example
+        ``extract={"presets": ["uscraper.preset.markdown"]}``. There is no
+        nested ``extract.extraction`` request field; the API rejects it with
+        a 422 validation error."""
         if isinstance(urls, str):
             urls = [urls]
         payload: dict[str, Any] = {
@@ -130,7 +135,9 @@ class Uscraper:
         idempotency_key: Optional[str] = None,
         budgets: Optional[dict] = None,
     ) -> Job:
-        """Submit a bounded crawl. Always async — poll with wait_for_job."""
+        """Submit a bounded crawl. Always async — poll with wait_for_job.
+        Extraction presets use the same flat ``extract={"presets": [...]}``
+        wire shape as scrape(); nested ``extract.extraction`` is rejected."""
         payload: dict[str, Any] = {
             "url": url,
             "max_pages": max_pages,
@@ -409,7 +416,7 @@ class Uscraper:
         deadline = time.time() + timeout
         while time.time() < deadline:
             status = self.get_ai_extraction_run(run_uuid)
-            if status.get("status") in ("completed", "partial", "failed", "cancelled"):
+            if status.get("status") in ("completed", "partial", "failed", "cancelled", "timed_out"):
                 return status
             time.sleep(poll_interval)
         raise TimeoutError(f"AI extraction run {run_uuid} did not finish within {timeout}s")
@@ -428,8 +435,9 @@ class Uscraper:
         return [Job.from_dict(j) for j in resp["data"]], resp.get("next_cursor")
 
     def wait_for_job(self, job_id: str, *, timeout: float = 120.0, poll_interval: float = 2.0) -> Job:
-        """Poll until terminal state. Client-side timeout is honest — it
-        does not cancel the job; use cancel_job for that."""
+        """Poll until terminal state (completed, partial, failed, cancelled
+        or timed_out). Client-side timeout is honest — it does not cancel the
+        job; use cancel_job for that."""
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             job = self.get_job(job_id)
@@ -491,7 +499,7 @@ class Uscraper:
         content, _headers = self._request("GET", f"/exports/{export_id}/download", raw=True)
         return content
 
-    # ── browser capture ──────────────────────────────────
+    # ── browser capture (US6-D) ──────────────────────────────────
 
     def capture(
         self,

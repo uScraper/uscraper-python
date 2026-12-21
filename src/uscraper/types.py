@@ -8,6 +8,11 @@ from dataclasses import dataclass, field
 from typing import Any, Optional
 
 
+# `timed_out` is a real production terminal state: the job hit its wall-clock
+# budget and will never resume. Keep this tuple aligned with the API contract.
+TERMINAL_JOB_STATUSES = ("completed", "partial", "failed", "cancelled", "timed_out")
+
+
 @dataclass
 class JobError:
     category: str
@@ -30,7 +35,7 @@ class Job:
 
     @property
     def is_terminal(self) -> bool:
-        return self.status in ("completed", "partial", "failed", "cancelled")
+        return self.status in TERMINAL_JOB_STATUSES
 
     @classmethod
     def from_dict(cls, d: dict) -> "Job":

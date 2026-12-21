@@ -3,15 +3,27 @@
 Official Python SDK for the uScraper web extraction API. Zero required
 dependencies — the transport is pure standard library.
 
+## Install
+
+```bash
+pip install uscraper
+```
+
+## Quick start
+
 ```python
-from uscraper import Uscraper
+import time
+from uscraper import Uscraper, RateLimitError, InsufficientCreditsError
 
 client = Uscraper("uc_your_key_here")
 
-# single-page extraction — most complete inside one call
-result = client.scrape("https://example.com/", extract={"metadata": True})
+# single-page extraction — most pages complete inside one call
+result = client.scrape(
+    "https://example.com/",
+    extract={"presets": ["uscraper.preset.markdown"]},
+)
 for record in getattr(result, "records", []):
-    print(record["data"])
+    print(record["data"].get("markdown", ""))
 
 # multi-page crawl — always async
 job = client.crawl("https://example.com/", max_pages=25)
@@ -22,7 +34,6 @@ for record in client.iter_records(job.dataset_id):
     process(record)
 
 # typed errors branch on stable machine codes
-from uscraper import RateLimitError, InsufficientCreditsError
 try:
     client.scrape("https://example.com/")
 except RateLimitError as e:
@@ -31,10 +42,32 @@ except InsufficientCreditsError:
     upgrade_plan()
 ```
 
-Development install (not yet published to PyPI — pending owner approval):
+## Extraction presets and job states
 
+Pass declarative presets directly under `extract["presets"]` — this is the wire
+contract:
+
+```python
+client.scrape(
+    "https://example.com/",
+    extract={"presets": ["uscraper.preset.markdown"]},
+)
 ```
-pip install -e sdks/python
+
+There is no nested `extract["extraction"]` request field; the API rejects that
+shape with a 422 validation error rather than silently ignoring it. Likewise,
+`extract={"markdown": True}` is not a preset request — use the explicit preset
+identifier above.
+
+`wait_for_job()` and `Job.is_terminal` treat `completed`, `partial`, `failed`,
+`cancelled` and `timed_out` as terminal job states. A `timed_out` job hit its
+wall-clock budget and will never resume; retrieve any partial dataset it
+produced, or submit a narrower job.
+
+## Development
+
+```bash
+pip install -e sdks/python[dev]
 pytest sdks/python/tests
 ```
 

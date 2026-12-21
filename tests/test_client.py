@@ -169,6 +169,64 @@ def test_wait_for_job_terminal(server):
     assert job.is_terminal
 
 
+def test_wait_for_job_timed_out_is_terminal(server):
+    def job_status(req, body):
+        return 200, {"id": "j-timeout", "type": "scrape_urls", "status": "timed_out"}, None
+    MockApi.routes[("GET", "/api/v1/jobs/j-timeout")] = job_status
+    c = client(server)
+    job = c.wait_for_job("j-timeout", timeout=2, poll_interval=0.01)
+    assert job.status == "timed_out"
+    assert job.is_terminal
+
+
+def test_scrape_serializes_presets_flat_under_extract(server):
+    seen = {}
+    def scrape(req, body):
+        payload = json.loads(body)
+        seen.update(payload["extract"])
+        return 202, {"id": "j1", "type": "scrape_urls", "status": "queued"}, None
+    MockApi.routes[("POST", "/api/v1/scrape")] = scrape
+    c = client(server)
+    c.scrape("https://example.com/", extract={"presets": ["uscraper.preset.markdown"]}, wait=0)
+    assert seen == {"presets": ["uscraper.preset.markdown"]}
+    assert "extraction" not in seen
+
+
+def test_crawl_serializes_presets_flat_under_extract(server):
+    seen = {}
+    def crawl(req, body):
+        payload = json.loads(body)
+        seen.update(payload["extract"])
+        return 202, {"id": "j-crawl", "type": "crawl_site", "status": "queued"}, None
+    MockApi.routes[("POST", "/api/v1/crawl")] = crawl
+    c = client(server)
+    c.crawl("https://example.com/", extract={"presets": ["uscraper.preset.markdown"]})
+    assert seen == {"presets": ["uscraper.preset.markdown"]}
+    assert "extraction" not in seen
+
+
+def test_extract_with_ai_stops_polling_on_timed_out(server):
+    def run_status(req, body):
+        return 200, {"uuid": "r1", "status": "timed_out"}, None
+    def run_create(req, body):
+        return 202, {"uuid": "r1", "status": "queued"}, None
+    def confirm(req, body):
+        return 200, {"uuid": "p1", "status": "confirmed"}, None
+    def plan(req, body):
+        return 200, {"uuid": "p1", "status": "validated", "plan": {"fields": []}}, None
+
+    # specific routes precede the less specific /plans prefix because the mock
+    # uses prefix matching in insertion order
+    MockApi.routes[("GET", "/api/v1/ai-extraction/runs/r1")] = run_status
+    MockApi.routes[("POST", "/api/v1/ai-extraction/plans/p1/runs")] = run_create
+    MockApi.routes[("POST", "/api/v1/ai-extraction/plans/p1/confirm")] = confirm
+    MockApi.routes[("POST", "/api/v1/ai-extraction/plans")] = plan
+
+    c = client(server)
+    run = c.extract_with_ai("extract titles", ["https://example.com/"], timeout=2, poll_interval=0.01)
+    assert run["status"] == "timed_out"
+
+
 def test_validation_errors_carried(server):
     def bad(req, body):
         return 422, {"code": "validation_failed", "title": "Validation failed", "status": 422,

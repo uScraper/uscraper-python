@@ -44,7 +44,7 @@ import time
 deadline = time.time() + 300
 while time.time() < deadline:
     status = client.get_ai_extraction_run(run["uuid"])
-    if status.get("status") in ("completed", "partial", "failed", "cancelled"):
+    if status.get("status") in ("completed", "partial", "failed", "cancelled", "timed_out"):
         break
     time.sleep(3)
 

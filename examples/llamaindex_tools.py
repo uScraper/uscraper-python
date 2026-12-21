@@ -16,7 +16,7 @@ client = Uscraper(api_key="uc_...")  # workspace API key
 def extract_evidence(url: str) -> str:
     """Extract readable page content for evidence ingestion into an index.
     Use for reading a specific known URL — NOT for discovery."""
-    result = client.scrape(url, extract={"markdown": True})
+    result = client.scrape(url, extract={"presets": ["uscraper.preset.markdown"]})
     if hasattr(result, "records") and result.records:
         return str(result.records[0].get("data", {}).get("markdown", ""))[:10000]
     return f"job {result.id} accepted — poll client.get_job() for completion"

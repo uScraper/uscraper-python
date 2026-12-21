@@ -19,7 +19,7 @@ client = Uscraper(api_key="uc_...")  # workspace API key
 def scrape_page(url: str) -> str:
     """Extract the readable content of a single web page.
     Use for reading a specific known URL — NOT for discovery."""
-    result = client.scrape(url, extract={"markdown": True})
+    result = client.scrape(url, extract={"presets": ["uscraper.preset.markdown"]})
     if hasattr(result, "records") and result.records:
         return str(result.records[0].get("data", {}).get("markdown", ""))[:8000]
     job = client.wait_for_job(result.id)
