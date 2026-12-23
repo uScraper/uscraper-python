@@ -5,10 +5,26 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "uscraper"
 version = "0.2.2"
-description = "Official Python SDK for the uScraper web extraction API"
+description = "Official Python SDK for uScraper web data extraction, crawling, research, and dataset APIs"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
+authors = [
+  { name = "uScraper", email = "support@uscraper.com" },
+]
+maintainers = [
+  { name = "uScraper", email = "support@uscraper.com" },
+]
+keywords = [
+  "web-scraping",
+  "data-extraction",
+  "crawling",
+  "markdown",
+  "rag",
+  "llm",
+  "ecommerce",
+  "research-automation",
+]
 # zero required dependencies — stdlib-only transport by design
 dependencies = []
 
@@ -19,7 +35,7 @@ dev = ["pytest>=8"]
 where = ["src"]
 
 [project.urls]
-Homepage = "https://uscraper.com/"
+Homepage = "https://uscraper.com"
 Repository = "https://github.com/uscraper/uscraper-python"
 Issues = "https://github.com/uscraper/uscraper-python/issues"
 Documentation = "https://uscraper.com/developers"

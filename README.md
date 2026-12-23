@@ -9,6 +9,14 @@ dependencies — the transport is pure standard library.
 pip install uscraper
 ```
 
+## Create an API key
+
+1. Create a free account at [uscraper.com/register](https://uscraper.com/register)
+   — the free plan includes 1,000 recurring monthly credits, no card required.
+2. Open the [developer portal](https://uscraper.com/portal) and choose **New key**.
+3. Copy the key immediately; it is shown once and stored hashed. A key with
+   extraction and read capability is sufficient for this SDK quick start.
+
 ## Quick start
 
 ```python
@@ -72,6 +80,9 @@ pip install -e .[dev]
 pytest tests
 ```
 
-## Documentation
+## Documentation and support
 
-Full API reference: https://uscraper.com/developers
+- Full API reference: https://uscraper.com/developers
+- Website: https://uscraper.com
+- Support: support@uscraper.com
+- Issues: https://github.com/uscraper/uscraper-python/issues
